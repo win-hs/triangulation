@@ -426,8 +426,7 @@ function isDark() {
 function applyTheme() {
   const dark = isDark();
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-  swDark.classList.toggle('on', dark);
-  swDark.setAttribute('aria-checked', String(dark));
+  btnTheme.setAttribute('aria-pressed', String(dark));
 }
 
 function loadTheme() {
@@ -436,7 +435,7 @@ function loadTheme() {
   darkMode = v === 'dark' ? true : v === 'light' ? false : null;
 }
 
-// Until the switch is touched the app tracks the system setting live.
+// Until the theme button is pressed the app tracks the system setting live.
 darkQuery.addEventListener('change', () => { if (darkMode === null) applyTheme(); });
 
 // ── Language ───────────────────────────────────────────────────────────────
@@ -524,7 +523,7 @@ const btnLineGeodesic  = document.getElementById('btn-line-geodesic');
 const btnEstMle        = document.getElementById('btn-est-mle');
 const btnEstCentroid   = document.getElementById('btn-est-centroid');
 const swMultiGroup     = document.getElementById('sw-multi-group');
-const swDark           = document.getElementById('sw-dark');
+const btnTheme         = document.getElementById('btn-theme');
 const swTimeSeries     = document.getElementById('sw-time-series');
 const tsIntervalEl     = document.getElementById('ts-interval');
 const tsIntervalCol    = document.getElementById('ts-interval-col');
@@ -1423,7 +1422,7 @@ btnLangEl.addEventListener('click', () => {
   location.href = currentLang() === 'tw' ? 'en/' : '../';
 });
 
-swDark.addEventListener('click', () => {
+btnTheme.addEventListener('click', () => {
   darkMode = !isDark();  // first touch turns the system default into a choice
   try { localStorage.setItem(THEME_KEY, darkMode ? 'dark' : 'light'); } catch (e) { /* not fatal */ }
   applyTheme();

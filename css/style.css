@@ -100,7 +100,7 @@ input[type="text"], input[type="number"], input[type="date"] {
 
 body {
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 15px;
   background: var(--md-surface-1);
   color: var(--md-on-surface);
   display: flex;
@@ -297,9 +297,9 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 /* ── Right panel ─────────────────────────────────────────────────── */
 #panel {
   /* Wide enough that a station row fits on one line: the 6-decimal coordinate
-     field needs ~150px after the checkbox, badge, name, azimuth, the group
-     card's padding and the panel scrollbar. */
-  width: 420px;
+     field needs ~165px at 15px after the checkbox, badge, name, azimuth,
+     distance, the group card's padding and the panel scrollbar. */
+  width: 450px;
   flex-shrink: 0;
   background: var(--md-surface);
   border-left: 1px solid var(--md-outline);
@@ -326,7 +326,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 #help-section { border-bottom: none; }
 
 .section-title {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--md-on-surface-var);
   text-transform: uppercase;
@@ -335,7 +335,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 
 .section:not(.settings) > .section-title,
 .section:not(.settings) .section-head .section-title {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--md-on-surface);
   letter-spacing: 0.02em;
@@ -377,7 +377,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   background: var(--md-surface);
   color: var(--md-on-surface-var);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -393,7 +393,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   gap: 6px;
   padding: 7px 0;
 }
-.section.settings .section-title { font-size: 10px; }
+.section.settings .section-title { font-size: 12px; }
 .section.settings .algo-row { gap: 9px; align-items: flex-end; }
 /* 時間序列模式 carries an extra control, so bottom-aligning this row would
    push the other two titles out of line with it. */
@@ -413,13 +413,13 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 }
 
 .radio-btn {
-  padding: 3px 7px;
+  padding: 3px 6px;
   line-height: 16px;   /* fixed, or Latin-only labels render a shorter box than CJK */
   border: 1px solid var(--md-outline);
   background: var(--md-surface);
   color: var(--md-on-surface-var);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -464,6 +464,13 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .lang-btn:hover { background: var(--md-hover-neutral); }
 .lang-btn svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
 
+/* Theme toggle: an icon-only circle beside the language pill, showing the
+   current theme — a sun in light mode, a moon in dark. */
+.lang-btn.theme-btn { width: 32px; padding: 0; justify-content: center; }
+.theme-btn .ic-moon { display: none; }
+:root[data-theme="dark"] .theme-btn .ic-sun { display: none; }
+:root[data-theme="dark"] .theme-btn .ic-moon { display: block; }
+
 /* ── Toggle switch (多組別模式 only) ─────────────────────────────── */
 .switch {
   position: relative;
@@ -495,7 +502,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 
 /* ── Declination note ────────────────────────────────────────────── */
 .inline-note {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--md-dim);
   font-family: monospace;
   white-space: nowrap;
@@ -518,7 +525,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--md-on-surface-var);
 }
 
@@ -526,7 +533,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   padding: 3px 4px;
   border: 1px solid var(--md-field-border);
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* ── Error banner ────────────────────────────────────────────────── */
@@ -536,7 +543,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   border: 1px solid var(--md-error-border);
   border-radius: 4px;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: 15px;
   margin-bottom: 4px;
 }
 
@@ -596,7 +603,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   font-family: inherit;
 }
@@ -607,7 +614,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .group-summary { display: none; }
 .group-card.collapsed .group-summary {
   display: inline;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--md-on-surface-var);
   white-space: nowrap;
 }
@@ -623,7 +630,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   background: none;
   color: var(--md-on-surface-var);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1;
   padding: 0;
   flex-shrink: 0;
@@ -683,7 +690,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   padding: 4px 5px;
   border: 1px solid var(--md-field-border);
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 15px;
   min-width: 0;
 }
 
@@ -801,7 +808,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .pin-popup-actions .pin-del { width: 100%; }
 
 .dist-label {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--md-on-surface);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -817,7 +824,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   height: 26px;
   border-radius: 50%;
   color: #fff;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-align: center;
   line-height: 26px;
@@ -842,7 +849,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   padding: 4px 5px;
   border: 1px solid var(--md-field-border);
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 15px;
   min-width: 0;
 }
 
@@ -851,12 +858,12 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   padding: 4px 5px;
   border: 1px solid var(--md-field-border);
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 15px;
   text-align: right;
 }
 
 .az-label {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--md-dim);
   flex-shrink: 0;
 }
@@ -868,7 +875,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   background: var(--md-danger-bg);
   color: var(--md-error-fg);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   flex-shrink: 0;
 }
 
@@ -892,7 +899,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   background: var(--md-surface);
   color: var(--md-primary);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -930,7 +937,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 #manual-form label {
   display: flex;
   flex-direction: column;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--md-on-surface-var);
   gap: 3px;
 }
@@ -939,7 +946,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   padding: 5px 7px;
   border: 1px solid var(--md-field-border);
   border-radius: 4px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .form-actions {
@@ -953,7 +960,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   display: flex;
   gap: 8px;
   align-items: baseline;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .result-label {
@@ -965,7 +972,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .result-value {
   font-weight: 700;
   font-family: monospace;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .result-value.warn { color: var(--md-warn); }
@@ -988,12 +995,12 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
   padding-left: 18px;
 }
 .result-sub .result-label { min-width: 0; font-weight: 400; color: var(--md-dim-2); }
-.result-sub .result-value { font-size: 12px; }
-.result-sub .link-btn { margin-left: auto; font-size: 11px; white-space: nowrap; }
+.result-sub .result-value { font-size: 14px; }
+.result-sub .link-btn { margin-left: auto; font-size: 13px; white-space: nowrap; }
 
 .result-value.muted { color: var(--md-dim); font-weight: 400; }
 
@@ -1019,7 +1026,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   color: var(--md-primary);
   cursor: pointer;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   text-decoration: none;
   display: inline-flex;
@@ -1038,7 +1045,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   color: var(--md-primary);
   cursor: pointer;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   padding: 0;
   text-align: left;
@@ -1048,7 +1055,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 
 /* ── Help ────────────────────────────────────────────────────────── */
 #help-body {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--md-on-surface-var);
   line-height: 1.65;
 }
@@ -1067,7 +1074,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 /* ── Angles table ────────────────────────────────────────────────── */
 .all-angles table {
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 15px;
   margin-top: 4px;
 }
 
@@ -1086,7 +1093,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   color: var(--md-on-primary);
   cursor: pointer;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: .0107142857em;
   transition: background .15s ease, box-shadow .15s ease;
@@ -1104,7 +1111,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   color: var(--md-primary);
   cursor: pointer;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   transition: background .15s ease;
 }
@@ -1219,7 +1226,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   /* The settings are glanced at far more often than tapped, so they keep the
      desktop's compact size rather than the 44px touch target the action
      buttons below get. */
-  .radio-btn { padding: 5px 11px; font-size: 12px; }
+  .radio-btn { padding: 5px 11px; font-size: 14px; }
   /* Four segmented controls need ~460px; a phone has ~343. Rather than let
      them wrap 3+1, lay them out as an even 2x2. */
   .section.settings .algo-row {
@@ -1248,19 +1255,20 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   }
   .section.settings .algo-row.magnetic .radio-btn { padding: 5px 8px; }
   .lang-btn { height: 30px; padding: 0 10px 0 8px; }
+  .lang-btn.theme-btn { width: 30px; margin-left: 6px; }
   .switch { width: 46px; height: 26px; border-radius: 13px; }
   .switch-thumb { width: 22px; height: 22px; }
   .switch.on .switch-thumb { transform: translateX(20px); }
-  .btn-action { padding: 11px 4px; font-size: 13px; }
+  .btn-action { padding: 11px 4px; font-size: 14px; }
   .btn-primary, .btn-secondary { height: 44px; }
-  .btn-result-action { padding: 10px 16px; font-size: 13px; }
-  .link-btn { padding: 8px 0; font-size: 14px; }
-  .btn-delete { padding: 9px 12px; font-size: 14px; }
-  .station-badge { width: 32px; height: 32px; line-height: 32px; font-size: 12px; }
+  .btn-result-action { padding: 10px 16px; font-size: 15px; }
+  .link-btn { padding: 8px 0; font-size: 16px; }
+  .btn-delete { padding: 9px 12px; font-size: 16px; }
+  .station-badge { width: 32px; height: 32px; line-height: 32px; font-size: 14px; }
 
   /* Legibility */
-  .section-title { font-size: 12px; }
-  .result-row { font-size: 15px; }
+  .section-title { font-size: 14px; }
+  .result-row { font-size: 17px; }
   /* 16px inputs stop iOS from auto-zooming on focus.
      Must out-specify .station-row input.latlon-input above, hence the class pair. */
   .station-row input.latlon-input,
@@ -1269,7 +1277,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   #manual-form input { font-size: 16px; padding: 9px 8px; }
   /* The date opens a picker rather than a keyboard, so it is exempt from the
      16px anti-zoom rule and matches the segmented buttons instead. */
-  .date-row, .date-row input, .inline-note { font-size: 12px; }
+  .date-row, .date-row input, .inline-note { font-size: 14px; }
   .date-row input { padding: 4px 5px; }
   /* Tighten the row's fixed-width parts so the 6-decimal coordinate fits */
   .station-row { gap: 4px; }
@@ -1281,6 +1289,8 @@ html[lang="en"] .title-desc { margin-left: .28em; }
      to its full width so the row wraps instead of truncating the coordinate —
      azimuth and delete drop to a second line. */
   .station-row input.name-input { width: 74px; }
+  /* Any larger and the distance drops to a third line under the coordinate. */
+  .dist-label { font-size: 13px; }
   .station-row input.latlon-input { min-width: 190px; }
   .group-card { padding: 6px; }
 }
