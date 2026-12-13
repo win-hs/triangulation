@@ -37,11 +37,14 @@
   <!-- This page is the English entry; the URL decides the language, nothing is stored. -->
   <script>window.PAGE_LANG = "en";</script>
 
+  <!-- Every local CSS/JS link carries ?v=. Change it on both pages whenever those
+       files change: Pages caches them for 10 minutes, and a cached old main.js
+       under new HTML stops the app from starting. -->
   <!-- i18n strings, then geomag.js (WMM2025 magnetic declination, self-hosted) -->
-  <script src="../js/i18n.js"></script>
-  <script src="../js/geomag.js"></script>
+  <script src="../js/i18n.js?v=20261213-2"></script>
+  <script src="../js/geomag.js?v=20261213-2"></script>
 
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/style.css?v=20261213-2">
 </head>
 <body>
 
@@ -239,10 +242,10 @@
 </div>
 
 <!-- App scripts -->
-<script src="../js/core.js"></script>
-<script src="../js/magnetic.js"></script>
-<script src="../js/map.js"></script>
-<script src="../js/main.js"></script>
+<script src="../js/core.js?v=20261213-2"></script>
+<script src="../js/magnetic.js?v=20261213-2"></script>
+<script src="../js/map.js?v=20261213-2"></script>
+<script src="../js/main.js?v=20261213-2"></script>
 <script>
 (function () {
   fetch('https://abacus.jasoncameron.dev/hit/triangulation-awen-9/live-visits')
