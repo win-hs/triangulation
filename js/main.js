@@ -36,15 +36,11 @@ const STORE_KEY = 'triangulation.state.v1';
 const STORE_MAX_AGE = 24 * 60 * 60 * 1000;
 let _saveTimer = null;
 
-// The theme is a standing preference, not survey data: it lives under its own
-// key so it neither expires with the 24-hour window nor disappears when there
-// is no saved survey. null = follow the system setting.
-const THEME_KEY = 'triangulation.theme';
+// The theme is the shared Field-Box preference (fieldbox-theme, sun|moon
+// pill in the app bar); the old per-app key is migrated in the page head.
 // Saved targets are an accumulating record, not work-in-progress, so they get
 // their own key and never expire — a study can run for weeks.
 const PIN_KEY = 'triangulation.pins.v1';
-let darkMode = null;  // null | true | false
-const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10);
@@ -419,28 +415,20 @@ function forgetState() {
 }
 
 // ── Theme ──────────────────────────────────────────────────────────────────
+// The shared Field-Box UI owns the theme: its pill sets data-fb-theme on
+// <html> before first paint and stores fieldbox-theme across all tools.
+// The app only reads the current value (snapshot palette); CSS keys off
+// :root[data-fb-theme="dark"], including the opt-in .tiles-dimmable
+// inversion — satellite tiles are never inverted.
 function isDark() {
-  return darkMode === null ? darkQuery.matches : darkMode;
+  return document.documentElement.getAttribute('data-fb-theme') === 'dark';
 }
-
-function applyTheme() {
-  const dark = isDark();
-  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-  btnTheme.setAttribute('aria-pressed', String(dark));
-}
-
-function loadTheme() {
-  let v = null;
-  try { v = localStorage.getItem(THEME_KEY); } catch (e) { v = null; }
-  darkMode = v === 'dark' ? true : v === 'light' ? false : null;
-}
-
-// Until the theme button is pressed the app tracks the system setting live.
-darkQuery.addEventListener('change', () => { if (darkMode === null) applyTheme(); });
 
 // ── Language ───────────────────────────────────────────────────────────────
-// The URL is the only source of language: the root is Chinese, /en/ is English.
-// Nothing is remembered, so a link always opens in the language it names.
+// The URL is the only source of language: the root is Chinese (Taiwan-bounded
+// map), /en/ is English (world map), so a link always opens in the language
+// it names. The page head presets the shared fieldbox-lang to match, purely
+// so the shared UI state agrees and carries to the other tools.
 function loadLang() {
   setLang(window.PAGE_LANG === 'en' ? 'en' : 'tw');
 }
@@ -523,14 +511,11 @@ const btnLineGeodesic  = document.getElementById('btn-line-geodesic');
 const btnEstMle        = document.getElementById('btn-est-mle');
 const btnEstCentroid   = document.getElementById('btn-est-centroid');
 const swMultiGroup     = document.getElementById('sw-multi-group');
-const btnTheme         = document.getElementById('btn-theme');
 const swTimeSeries     = document.getElementById('sw-time-series');
 const tsIntervalEl     = document.getElementById('ts-interval');
 const tsIntervalCol    = document.getElementById('ts-interval-col');
 const tsShareCol       = document.getElementById('ts-share-col');
 const tsShareBtn       = document.getElementById('btn-ts-share');
-const btnLangEl        = document.getElementById('btn-lang');
-const langCodeEl       = document.getElementById('lang-code');
 
 const azPopupEl        = document.getElementById('az-popup');
 const azPopupCoordsEl  = document.getElementById('az-popup-coords');
@@ -540,8 +525,6 @@ const azPopupCancel    = document.getElementById('az-popup-cancel');
 
 // ── Init ───────────────────────────────────────────────────────────────────
 initMap('map');
-loadTheme();
-applyTheme();
 loadLang();
 // The map controls bake their labels in at construction, so they have to wait
 // for the language to be settled — built any earlier they come out Chinese on
@@ -552,7 +535,6 @@ addSweepControl(clearPins, () => ({
 }));
 addLegendControl();
 applyStaticStrings();
-langCodeEl.textContent = currentLang().toUpperCase();
 document.getElementById('help-toggle').textContent = t('helpOpen');
 setMapArea(currentLang() === 'tw' ? TW_BOUNDS : null);
 loadPins();
@@ -811,7 +793,7 @@ const SNAP_FONT = '"Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif';
 
 // The exported panel follows the theme. Fixed values rather than the CSS
 // tokens because canvas cannot resolve var(), and these must stay in step with
-// the palette at the top of style.css.
+// the shared Field-Box palette.
 function snapColors() {
   return isDark()
     ? { bg: '#202124', fg: '#e8eaed', dim: '#9aa0a6', rule: '#3c4043', soft: '#2e3134', warn: '#f28b82' }
@@ -1416,16 +1398,18 @@ document.getElementById('btn-add-group').addEventListener('click', () => addGrou
 // link opens in the language the sender saw. Relative targets keep this working
 // on a project Pages path and on a local server alike. The survey survives the
 // reload through localStorage, but the pending debounced write would not.
-btnLangEl.addEventListener('click', () => {
-  saveState();
-  savePins();   // recorded points are debounced too, and on their own key
-  location.href = currentLang() === 'tw' ? 'en/' : '../';
-});
-
-btnTheme.addEventListener('click', () => {
-  darkMode = !isDark();  // first touch turns the system default into a choice
-  try { localStorage.setItem(THEME_KEY, darkMode ? 'dark' : 'light'); } catch (e) { /* not fatal */ }
-  applyTheme();
+// The 中文|EN pill navigates between / and /en/ (the buttons carry
+// data-nav-lang and omit the shared in-place language attribute, so
+// the shared script does not switch strings in place — the map bounds differ per page). Tapping the current
+// language is a no-op.
+document.querySelectorAll('[data-nav-lang]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.getAttribute('data-nav-lang');
+    if ((target === 'en') === (currentLang() === 'en')) return;
+    saveState();
+    savePins();   // recorded points are debounced too, and on their own key
+    location.href = target === 'en' ? 'en/' : '../';
+  });
 });
 
 // ── 多組別模式 toggle ──────────────────────────────────────────────────────

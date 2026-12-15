@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-fb-title-zh="Triangulation：野生動物 VHF 定位工具" data-fb-title-en="Triangulation: for wildlife VHF radio tracking"
+      data-fb-desc-zh="Triangulation：野生動物 VHF 定位工具。輸入各觀測點的座標與方位角，自動交會計算目標位置，並在地圖上顯示方位線與交會點。支援真北／磁北、平面／Geodesic 交會、Centroid／MLE 估算。"
+      data-fb-desc-en="Triangulation: for wildlife VHF radio tracking. Enter each station’s coordinates and bearing; the bearings are intersected on a map to estimate the target position. True or magnetic north, planar or geodesic intersection, centroid or MLE estimator.">
 <head>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-47N93VC0CC"></script>
@@ -22,6 +24,50 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://win-hs.github.io/triangulation/">
   <meta property="og:locale" content="zh_TW">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="Field-Box 野外調查工具箱">
+  <meta property="og:image" content="https://win-hs.github.io/triangulation/logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Triangulation：野生動物 VHF 定位工具">
+  <meta name="twitter:description" content="輸入各觀測點的座標與方位角，自動交會計算目標位置，並在地圖上顯示方位線與交會點。">
+  <meta name="twitter:image" content="https://win-hs.github.io/triangulation/logo.png">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131314">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <script type="application/ld+json">
+  {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Triangulation：野生動物 VHF 定位工具",
+      "alternateName": "Triangulation: for wildlife VHF radio tracking",
+      "url": "https://win-hs.github.io/triangulation/",
+      "description": "Triangulation：野生動物 VHF 定位工具。輸入各觀測點的座標與方位角，自動交會計算目標位置，並在地圖上顯示方位線與交會點。支援真北／磁北、平面／Geodesic 交會、Centroid／MLE 估算。",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "zh-TW",
+      "isAccessibleForFree": true,
+      "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "TWD"
+      },
+      "featureList": [
+          "真北／磁北方位角換算（WMM2025 磁偏角）",
+          "平面／Geodesic 交會",
+          "Centroid／MLE 估算",
+          "多組別與時間序列模式",
+          "資料只在瀏覽器處理，不上傳"
+      ],
+      "isPartOf": {
+          "@type": "WebSite",
+          "name": "Field-Box 野外調查工具箱",
+          "url": "https://win-hs.github.io/portfolio/field-box/"
+      }
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
@@ -30,24 +76,47 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- This page is the Chinese entry; the URL decides the language, nothing is stored. -->
-  <script>window.PAGE_LANG = "tw";</script>
+  <!-- This page is the Chinese entry; the URL decides the language
+       (/ = zh with the Taiwan-bounded map, /en/ = en with the world map).
+       Preset the shared UI language to match this page before it loads, so
+       its state agrees with the page and carries to the other Field-Box
+       tools; also migrate this app's old per-app theme choice into the
+       shared key once, if the shared key is not set yet. -->
+  <script>
+    window.PAGE_LANG = "tw";
+    try {
+      localStorage.setItem('fieldbox-lang', 'zh');
+      if (!localStorage.getItem('fieldbox-theme')) {
+        var savedTheme = localStorage.getItem('triangulation.theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          localStorage.setItem('fieldbox-theme', savedTheme);
+        }
+      }
+    } catch (e) { /* private mode — shared UI falls back to system/browser */ }
+  </script>
+
+  <!-- Field-Box shared UI: sun|moon theme pill + 中文|EN, remembered across
+       all tools. Script first (no defer) so the theme applies before paint.
+       Bump ?v= on every tool page whenever the shared files change. -->
+  <script src="https://win-hs.github.io/portfolio/assets/js/field-box-ui.js?v=2"></script>
+  <link rel="stylesheet" href="https://win-hs.github.io/portfolio/assets/css/field-box-ui.css?v=2">
 
   <!-- Every local CSS/JS link carries ?v=. Change it on both pages whenever those
        files change: Pages caches them for 10 minutes, and a cached old main.js
        under new HTML stops the app from starting. -->
   <!-- i18n strings, then geomag.js (WMM2025 magnetic declination, self-hosted) -->
-  <script src="js/i18n.js?v=20261213-2"></script>
-  <script src="js/geomag.js?v=20261213-2"></script>
+  <script src="js/i18n.js?v=20261216-1"></script>
+  <script src="js/geomag.js?v=20261216-1"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=20261213-2">
+  <link rel="stylesheet" href="css/style.css?v=20261216-1">
 </head>
 <body>
+<noscript><p style="padding:16px">這個工具需要 JavaScript 才能運作。This tool requires JavaScript.</p></noscript>
 
 <!-- ── Top app bar (full width, above map + panel) ─────────────────── -->
 <header class="app-bar">
   <div class="app-bar-brand">
-    <img class="app-bar-logo" src="logo.png" alt="">
+    <img class="app-bar-logo" src="logo.png" alt="Triangulation logo" width="32" height="32">
     <h1 class="app-bar-title"><span class="title-name" data-i18n="appName">Triangulation：</span><span class="title-desc" data-i18n="appDesc">野生動物 VHF 定位工具</span></h1>
   </div>
   <nav class="app-bar-actions">
@@ -59,17 +128,19 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
       <span data-i18n="report">回報問題</span>
     </button>
-    <span class="visit-chip"><span data-i18n="visits">總造訪次數</span><b id="visits">--------</b></span>
-    <button id="btn-lang" class="lang-btn" data-i18n-title="langTitle"
-            title="切換語言 / Switch language" aria-label="切換語言 / Switch language">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.95a15.6 15.6 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.9 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a7.82 7.82 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26zm.84 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.1 16zm2.95-8H5.1a7.99 7.99 0 0 1 4.33-3.56A15.6 15.6 0 0 0 8.05 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a7.82 7.82 0 0 1 0 4h-3.38z"/></svg>
-      <span id="lang-code">TW</span>
-    </button>
-    <button id="btn-theme" class="lang-btn theme-btn" data-i18n-title="darkMode"
-            title="深色模式" aria-label="深色模式" aria-pressed="false">
-      <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg>
-      <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
-    </button>
+    <span class="visit-chip"><span data-i18n="visits">造訪</span><b id="visits">—</b><span data-i18n="visitsUnit">次</span></span>
+    <span class="fb-theme" role="group" aria-label="Theme">
+      <button type="button" data-fb-theme="light" aria-label="日間模式"></button>
+      <button type="button" data-fb-theme="dark" aria-label="夜間模式"></button>
+    </span>
+    <!-- Language is decided by the URL (/ = zh, /en/ = en), so these buttons
+         navigate instead of switching in place, so they deliberately
+         omit the shared script's in-place language attribute. main.js
+         handles the click (saving state first) and .on marks this page. -->
+    <span class="fb-lang" role="group" aria-label="Language">
+      <button type="button" data-nav-lang="zh" class="on" aria-pressed="true">中文</button>
+      <button type="button" data-nav-lang="en" aria-pressed="false">EN</button>
+    </span>
   </nav>
 </header>
 
@@ -238,19 +309,19 @@
 </div>
 
 <!-- App scripts -->
-<script src="js/core.js?v=20261213-2"></script>
-<script src="js/magnetic.js?v=20261213-2"></script>
-<script src="js/map.js?v=20261213-2"></script>
-<script src="js/main.js?v=20261213-2"></script>
+<script src="js/core.js?v=20261216-1"></script>
+<script src="js/magnetic.js?v=20261216-1"></script>
+<script src="js/map.js?v=20261216-1"></script>
+<script src="js/main.js?v=20261216-1"></script>
 <script>
 (function () {
   fetch('https://abacus.jasoncameron.dev/hit/triangulation-awen-9/live-visits')
     .then(r => r.json())
-    .then(j => { document.getElementById('visits').textContent = String(Number(j.value)).padStart(8, '0'); })
+    .then(j => { document.getElementById('visits').textContent = Number(j.value).toLocaleString('en-US'); })
     .catch(() => { document.getElementById('visits').textContent = '—'; });
 })();
 </script>
 
-<script src="https://win-hs.github.io/portfolio/assets/js/contact-drawer.js" defer></script>
+<script src="https://win-hs.github.io/portfolio/assets/js/contact-drawer.js?v=2" defer></script>
 </body>
 </html>

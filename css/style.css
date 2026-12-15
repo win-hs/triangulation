@@ -1,29 +1,21 @@
-/* 無線電追蹤三角定位工具 — style.css */
-
-/* Google Material Design tokens.
-   Every colour of the app's chrome comes from here so the dark palette below
-   only has to restate the values. Colours that sit on the map itself — marker
-   badges, name captions, the target cross — are deliberately NOT tokenised:
-   they have to stay readable over satellite imagery in either theme. */
+/* 無線電追蹤三角定位工具 — style.css
+   Tokens, app bar, buttons, visit chip and the theme/language pills come
+   from the shared Field-Box UI (portfolio/assets/css/field-box-ui.css,
+   loaded before this file): use its variables (--bg --card --surface-2
+   --ink --muted --line --accent* --error --radius --font-* --md-*) here.
+   Only app-specific tokens are defined below. Dark mode is the shared
+   :root[data-fb-theme="dark"].
+   Colours that sit on the map itself — marker badges, name captions, the
+   target cross — are deliberately NOT tokenised: they have to stay
+   readable over satellite imagery in either theme. Each remaining
+   hard-coded hex is one of those semantic map colours, the white switch
+   thumb, or Leaflet's own light control chrome (see .sweep-control). */
 :root {
-  color-scheme: light;
-  --md-primary: #1a73e8;
-  --md-primary-hover: #1765cc;
-  --md-primary-active: #185abc;
-  --md-primary-container: #e8f0fe;
-  --md-on-primary: #ffffff;
-  --md-surface: #ffffff;
-  --md-surface-1: #f8f9fa;
-  --md-surface-2: #fafafa;
-  --md-outline: #dadce0;
   --md-divider: #eee;
   --md-field-border: #ccc;
-  --md-on-surface: #202124;
   --md-text-2: #444;
-  --md-on-surface-var: #5f6368;
   --md-dim-2: #777;
   --md-dim: #999;
-  --md-error: #d93025;
   --md-error-bg: #fee;
   --md-error-border: #fcc;
   --md-error-fg: #c00;
@@ -37,32 +29,14 @@
   --md-hover-neutral: rgba(60,64,67,.06);
   --md-danger-hover: rgba(217,48,37,.08);
   --md-focus-ring: rgba(26,115,232,.25);
-  --radius: 8px;
-  --md-shadow-1: 0 1px 2px 0 rgba(60,64,67,.30), 0 1px 3px 1px rgba(60,64,67,.15);
-  --md-shadow-2: 0 1px 2px 0 rgba(60,64,67,.30), 0 2px 6px 2px rgba(60,64,67,.15);
-  --font-sans: Roboto, "Noto Sans TC", Arial, sans-serif;
-  --font-mono: "Roboto Mono", monospace;
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;   /* date picker, checkboxes and scrollbars follow along */
-  --md-primary: #8ab4f8;
-  --md-primary-hover: #aecbfa;
-  --md-primary-active: #6a9ef0;
-  --md-primary-container: #1e3a5f;
-  --md-on-primary: #202124;
-  --md-surface: #202124;
-  --md-surface-1: #17181a;
-  --md-surface-2: #26282b;
-  --md-outline: #3c4043;
+:root[data-fb-theme="dark"] {
   --md-divider: #303134;
   --md-field-border: #5f6368;
-  --md-on-surface: #e8eaed;
   --md-text-2: #d2d5d9;
-  --md-on-surface-var: #9aa0a6;
   --md-dim-2: #9aa0a6;
   --md-dim: #80868b;
-  --md-error: #f28b82;
   --md-error-bg: #3b2220;
   --md-error-border: #5c2f2b;
   --md-error-fg: #f28b82;
@@ -76,33 +50,19 @@
   --md-hover-neutral: rgba(232,234,237,.08);
   --md-danger-hover: rgba(242,139,130,.12);
   --md-focus-ring: rgba(138,180,248,.30);
-  --md-shadow-1: 0 1px 2px 0 rgba(0,0,0,.5), 0 1px 3px 1px rgba(0,0,0,.3);
-  --md-shadow-2: 0 1px 2px 0 rgba(0,0,0,.5), 0 2px 6px 2px rgba(0,0,0,.3);
 }
 
 /* Street basemaps invert into a usable dark map; satellite imagery does not,
    so the filter is opt-in per tile layer via its className. */
-:root[data-theme="dark"] .tiles-dimmable {
+:root[data-fb-theme="dark"] .tiles-dimmable {
   filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.95);
 }
-:root[data-theme="dark"] .leaflet-container { background: var(--md-surface-1); }
+:root[data-fb-theme="dark"] .leaflet-container { background: var(--bg); }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-/* Inputs default to a white system background, which would stay white in dark
-   mode; pin them to the surface tokens instead. */
-input[type="text"], input[type="number"], input[type="date"] {
-  background: var(--md-surface);
-  color: var(--md-on-surface);
-}
-[hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+*, *::before, *::after { margin: 0; padding: 0; }
 
 body {
-  font-family: var(--font-sans);
   font-size: 15px;
-  background: var(--md-surface-1);
-  color: var(--md-on-surface);
   display: flex;
   flex-direction: column;   /* app bar on top, then map + panel */
   height: 100vh;
@@ -111,99 +71,22 @@ body {
 }
 
 /* ── Top app bar (spans full width above map + panel) ─────────────── */
-.app-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex: none;
-  height: 64px;
-  padding: 0 16px 0 24px;
-  background: var(--md-surface);
-  border-bottom: 1px solid var(--md-outline);
-  z-index: 30;
-}
+/* Shared .app-bar is sticky with min-height 64px and wraps its actions to
+   a second row under 1024px (so the visit chip stays visible on mobile);
+   here it only has to not shrink inside the 100dvh column layout. */
+.app-bar { flex: none; }
 
-.app-bar-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.app-bar-logo {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-  flex: none;
-}
 /* Black line art on a transparent background — invisible on the dark app bar,
    so flip it to white. */
-:root[data-theme="dark"] .app-bar-logo { filter: invert(1); }
+:root[data-fb-theme="dark"] .app-bar-logo { filter: invert(1); }
 
 /* One line on a desktop: the two spans flow as ordinary inline text, the
    newline between them collapsing to a single space. The phone stacks them —
    see the media query. */
-.app-bar-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--md-on-surface);
-  letter-spacing: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .title-name, .title-desc { font: inherit; color: inherit; }
 /* The fullwidth colon of the Chinese name already spaces itself; the English
    colon does not, so only that one needs a gap. */
 html[lang="en"] .title-desc { margin-left: .28em; }
-
-.app-bar-actions { display: flex; align-items: center; gap: 4px; }
-
-/* Material text button */
-.md-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 18px;
-  background: transparent;
-  color: var(--md-primary);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: .0107142857em;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color .15s ease;
-}
-.md-btn:hover { background: var(--md-hover); }
-.md-btn:active { background: var(--md-hover-strong); }
-.md-btn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
-
-/* Visit counter chip */
-.visit-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid var(--md-outline);
-  border-radius: 16px;
-  background: var(--md-surface);
-  color: var(--md-on-surface-var);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.visit-chip b {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--md-on-surface);
-}
 
 /* ── Body row: map + panel ────────────────────────────────────────── */
 .app-body { display: flex; flex: 1; min-height: 0; }
@@ -229,7 +112,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 }
 
 #az-popup-inner {
-  background: var(--md-surface);
+  background: var(--card);
   border-radius: 8px;
   padding: 16px 20px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.3);
@@ -241,7 +124,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 
 #az-popup-coords {
   font-size: 12px;
-  color: var(--md-on-surface-var);
+  color: var(--muted);
   font-family: monospace;
 }
 
@@ -280,7 +163,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 }
 
 #confirm-popup-inner {
-  background: var(--md-surface);
+  background: var(--card);
   border-radius: 8px;
   padding: 20px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.3);
@@ -290,7 +173,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   max-width: 320px;
 }
 
-#confirm-popup-msg { font-size: 15px; color: var(--md-on-surface); line-height: 1.5; }
+#confirm-popup-msg { font-size: 15px; color: var(--ink); line-height: 1.5; }
 
 #confirm-popup .az-popup-actions { justify-content: center; }
 
@@ -301,8 +184,8 @@ html[lang="en"] .title-desc { margin-left: .28em; }
      distance, the group card's padding and the panel scrollbar. */
   width: 450px;
   flex-shrink: 0;
-  background: var(--md-surface);
-  border-left: 1px solid var(--md-outline);
+  background: var(--card);
+  border-left: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -328,7 +211,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .section-title {
   font-size: 13px;
   font-weight: 500;
-  color: var(--md-on-surface-var);
+  color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -337,10 +220,10 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .section:not(.settings) .section-head .section-title {
   font-size: 16px;
   font-weight: 700;
-  color: var(--md-on-surface);
+  color: var(--ink);
   letter-spacing: 0.02em;
   padding-bottom: 3px;
-  border-bottom: 2px solid var(--md-primary);
+  border-bottom: 2px solid var(--accent);
   align-self: flex-start;
 }
 
@@ -372,10 +255,10 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 #ts-share-col .btn-action {
   padding: 3px 7px;
   line-height: 16px;   /* matched to .radio-btn, for the same reason */
-  border: 1px solid var(--md-outline);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: var(--md-surface);
-  color: var(--md-on-surface-var);
+  background: var(--card);
+  color: var(--muted);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -385,7 +268,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 }
 .ts-interval:hover,
 #ts-share-col .btn-action:not(:disabled):hover { background: var(--md-hover-neutral); }
-#ts-share-col .btn-action:not(:disabled) { color: var(--md-primary); }
+#ts-share-col .btn-action:not(:disabled) { color: var(--accent); }
 
 /* The two settings blocks are glanced at, not read — keep them tight so the
    observation list and results get the panel's height. */
@@ -415,9 +298,9 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .radio-btn {
   padding: 3px 6px;
   line-height: 16px;   /* fixed, or Latin-only labels render a shorter box than CJK */
-  border: 1px solid var(--md-outline);
-  background: var(--md-surface);
-  color: var(--md-on-surface-var);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -432,44 +315,14 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .radio-btn:last-child  { border-radius: 0 18px 18px 0; margin-left: -1px; }
 
 .radio-btn.active {
-  background: var(--md-primary-container);
-  color: var(--md-primary-hover);
-  border-color: var(--md-primary);
+  background: var(--accent-container);
+  color: var(--accent-hover);
+  border-color: var(--accent);
   position: relative;
   z-index: 1;
 }
 
 .radio-btn:not(.active):hover { background: var(--md-hover-neutral); }
-
-/* ── Language switch ─────────────────────────────────────────────── */
-.lang-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 32px;
-  padding: 0 12px 0 9px;
-  border: 1px solid var(--md-outline);
-  border-radius: 16px;
-  background: var(--md-surface);
-  color: var(--md-on-surface-var);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .04em;
-  cursor: pointer;
-  white-space: nowrap;
-  flex: none;
-  transition: background .15s ease;
-}
-.lang-btn:hover { background: var(--md-hover-neutral); }
-.lang-btn svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
-
-/* Theme toggle: an icon-only circle beside the language pill, showing the
-   current theme — a sun in light mode, a moon in dark. */
-.lang-btn.theme-btn { width: 32px; padding: 0; justify-content: center; }
-.theme-btn .ic-moon { display: none; }
-:root[data-theme="dark"] .theme-btn .ic-sun { display: none; }
-:root[data-theme="dark"] .theme-btn .ic-moon { display: block; }
 
 /* ── Toggle switch (多組別模式 only) ─────────────────────────────── */
 .switch {
@@ -484,7 +337,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   cursor: pointer;
   transition: background .18s ease;
 }
-.switch.on { background: var(--md-primary); }
+.switch.on { background: var(--accent); }
 .switch:hover { filter: brightness(.95); }
 
 .switch-thumb {
@@ -526,7 +379,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: var(--md-on-surface-var);
+  color: var(--muted);
 }
 
 .date-row input {
@@ -550,8 +403,8 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 /* Same banner used for good news, so it must not wear the alarm colours. */
 #error-banner.notice {
   background: var(--md-hover-neutral);
-  color: var(--md-on-surface);
-  border-color: var(--md-outline);
+  color: var(--ink);
+  border-color: var(--line);
 }
 
 /* ── Station list ────────────────────────────────────────────────── */
@@ -577,10 +430,10 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 }
 
 .group-card {
-  border: 1px solid var(--md-outline);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 5px 4px;
-  background: var(--md-surface);
+  background: var(--card);
 }
 
 .group-head {
@@ -607,15 +460,15 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   font-weight: 500;
   font-family: inherit;
 }
-.group-card input.group-name:hover  { border-color: var(--md-outline); }
-.group-card input.group-name:focus  { border-color: var(--md-field-border); background: var(--md-surface); outline: none; }
+.group-card input.group-name:hover  { border-color: var(--line); }
+.group-card input.group-name:focus  { border-color: var(--md-field-border); background: var(--card); outline: none; }
 
 /* The summary only earns its space when the body is hidden. */
 .group-summary { display: none; }
 .group-card.collapsed .group-summary {
   display: inline;
   font-size: 13px;
-  color: var(--md-on-surface-var);
+  color: var(--muted);
   white-space: nowrap;
 }
 .group-card.collapsed .group-body { display: none; }
@@ -628,7 +481,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   border: none;
   border-radius: 4px;
   background: none;
-  color: var(--md-on-surface-var);
+  color: var(--muted);
   cursor: pointer;
   font-size: 15px;
   line-height: 1;
@@ -679,7 +532,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   height: 15px;
   flex-shrink: 0;
   cursor: pointer;
-  accent-color: var(--md-primary);
+  accent-color: var(--accent);
 }
 
 /* Names are short field codes ("棱線點", "溪床"), so a narrow box leaves the
@@ -725,8 +578,8 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   width: max-content;
   min-width: 150px;
   max-width: 220px;
-  background: var(--md-surface);
-  border: 1px solid var(--md-outline);
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 6px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
   padding: 3px;
@@ -743,18 +596,18 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   background: none;
   font-family: inherit;
   font-size: 12px;
-  color: var(--md-on-surface);
+  color: var(--ink);
   text-align: left;
   cursor: pointer;
 }
 .pin-menu-row:hover { background: var(--md-hover-neutral); }
 .pin-menu-row .pin-menu-name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pin-menu-row i { font-style: normal; color: var(--md-on-surface-var); }
-.pin-menu-row b { font-weight: 500; color: var(--md-on-surface-var); font-variant-numeric: tabular-nums; }
+.pin-menu-row i { font-style: normal; color: var(--muted); }
+.pin-menu-row b { font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 .pin-menu-row.all {
   justify-content: center;
   margin-top: 3px;
-  border-top: 1px solid var(--md-outline);
+  border-top: 1px solid var(--line);
   border-radius: 0 0 4px 4px;
   color: var(--md-error-fg);
   font-weight: 500;
@@ -764,19 +617,19 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 /* Key to the recorded points. Sits over the map, so it carries its own
    surface rather than borrowing the panel's. */
 .pin-legend {
-  background: var(--md-surface);
-  border: 1px solid var(--md-outline);
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 4px;
   padding: 5px 8px;
   font-size: 11px;
   line-height: 1.5;
-  color: var(--md-on-surface);
+  color: var(--ink);
   box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
   max-width: 190px;
 }
 .legend-row { display: flex; align-items: center; gap: 6px; }
 .legend-row span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.legend-row i { font-style: normal; color: var(--md-on-surface-var); }
+.legend-row i { font-style: normal; color: var(--muted); }
 .legend-dot {
   width: 11px;
   height: 11px;
@@ -803,13 +656,13 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   text-shadow: 0 0 2px var(--label-halo), 0 0 2px var(--label-halo), 0 0 3px var(--label-halo);
   pointer-events: none;
 }
-:root[data-theme="dark"] .pin-time { --label-halo: #000; color: #e8eaed; }
+:root[data-fb-theme="dark"] .pin-time { --label-halo: #000; color: #e8eaed; }
 .pin-popup-actions { margin-top: 6px; }
 .pin-popup-actions .pin-del { width: 100%; }
 
 .dist-label {
   font-size: 15px;
-  color: var(--md-on-surface);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   margin-left: 1px;
@@ -840,8 +693,8 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   transition: background .2s ease;
 }
 .station-row.active {
-  background: var(--md-primary-container);
-  box-shadow: inset 0 0 0 2px var(--md-primary);
+  background: var(--accent-container);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .station-row input.latlon-input {
@@ -894,10 +747,10 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .btn-action {
   flex: 1 1 auto;
   padding: 7px 4px;
-  border: 1px solid var(--md-outline);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: var(--md-surface);
-  color: var(--md-primary);
+  background: var(--card);
+  color: var(--accent);
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -912,13 +765,13 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .btn-action:disabled {
   opacity: .38;
   cursor: default;
-  background: var(--md-surface);
+  background: var(--card);
 }
 
 .btn-action.danger {
-  border-color: var(--md-outline);
-  color: var(--md-error);
-  background: var(--md-surface);
+  border-color: var(--line);
+  color: var(--error);
+  background: var(--card);
 }
 
 .btn-action.danger:hover { background: var(--md-danger-hover); }
@@ -929,7 +782,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   flex-direction: column;
   gap: 7px;
   padding: 10px 12px;
-  background: var(--md-surface-2);
+  background: var(--surface-2);
   border: 1px solid var(--md-divider);
   border-radius: 6px;
 }
@@ -938,7 +791,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   display: flex;
   flex-direction: column;
   font-size: 14px;
-  color: var(--md-on-surface-var);
+  color: var(--muted);
   gap: 3px;
 }
 
@@ -988,7 +841,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .result-group + .result-group { border-top: 1px solid var(--md-divider); padding-top: 8px; }
 
 .result-group .result-row { align-items: center; }
-.result-group .result-label { min-width: 0; color: var(--md-on-surface); font-weight: 500; }
+.result-group .result-label { min-width: 0; color: var(--ink); font-weight: 500; }
 .result-group .result-row .result-value { margin-left: auto; font-weight: 700; }
 
 .result-sub {
@@ -1020,10 +873,10 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 /* ── Result action buttons (copy / maps / snapshot) ─────────────── */
 .btn-result-action {
   padding: 5px 14px;
-  border: 1px solid var(--md-outline);
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: var(--md-surface);
-  color: var(--md-primary);
+  background: var(--card);
+  color: var(--accent);
   cursor: pointer;
   font-family: inherit;
   font-size: 14px;
@@ -1042,7 +895,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 .link-btn {
   background: none;
   border: none;
-  color: var(--md-primary);
+  color: var(--accent);
   cursor: pointer;
   font-family: inherit;
   font-size: 15px;
@@ -1056,7 +909,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 /* ── Help ────────────────────────────────────────────────────────── */
 #help-body {
   font-size: 15px;
-  color: var(--md-on-surface-var);
+  color: var(--muted);
   line-height: 1.65;
 }
 
@@ -1068,7 +921,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 
 #help-body dd {
   margin-left: 10px;
-  color: var(--md-on-surface-var);
+  color: var(--muted);
 }
 
 /* ── Angles table ────────────────────────────────────────────────── */
@@ -1082,40 +935,6 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 
 /* ── Panel bottom spacer ─────────────────────────────────────────── */
 .panel-spacer { height: 16px; flex-shrink: 0; }
-
-/* ── Primary / Secondary buttons ────────────────────────────────── */
-.btn-primary {
-  padding: 0 24px;
-  height: 36px;
-  border: none;
-  border-radius: 18px;
-  background: var(--md-primary);
-  color: var(--md-on-primary);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: .0107142857em;
-  transition: background .15s ease, box-shadow .15s ease;
-}
-
-.btn-primary:hover { background: var(--md-primary-hover); box-shadow: var(--md-shadow-1); }
-.btn-primary:active { background: var(--md-primary-active); }
-
-.btn-secondary {
-  padding: 0 20px;
-  height: 36px;
-  border: 1px solid var(--md-outline);
-  border-radius: 18px;
-  background: var(--md-surface);
-  color: var(--md-primary);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  transition: background .15s ease;
-}
-.btn-secondary:hover { background: var(--md-hover); }
 
 /* ── Leaflet custom markers ──────────────────────────────────────── */
 .station-marker {
@@ -1160,13 +979,13 @@ html[lang="en"] .title-desc { margin-left: .28em; }
 /* On the inverted basemap a white halo swallows the dark text, so the caption
    flips to light-on-dark. Satellite imagery is dark in both themes, so this
    stays readable there too. */
-:root[data-theme="dark"] .station-label { --label-halo: #000; color: #e8eaed; }
+:root[data-fb-theme="dark"] .station-label { --label-halo: #000; color: #e8eaed; }
 
 /* The group caption sits beside the target cross. It must not read as another
    observation point, so it takes the target's red rather than the observers'
    dark grey. */
 .station-label.target-label { color: #c5221f; }
-:root[data-theme="dark"] .station-label.target-label { color: #ff8a80; }
+:root[data-fb-theme="dark"] .station-label.target-label { color: #ff8a80; }
 
 .target-marker {
   width: 24px;
@@ -1179,11 +998,10 @@ html[lang="en"] .title-desc { margin-left: .28em; }
   --label-halo: #fff;
   text-shadow: 0 0 3px var(--label-halo), 0 0 6px var(--label-halo);
 }
-:root[data-theme="dark"] .target-marker { --label-halo: #000; }
+:root[data-fb-theme="dark"] .target-marker { --label-halo: #000; }
 
 /* ── Mobile: stack map above panel; the 360px side panel cannot fit ──── */
 @media (max-width: 768px) {
-  .app-bar { height: 56px; padding: 0 8px 0 12px; gap: 8px; }
   /* Split onto two lines: a 375px bar cannot hold the whole name, and letting
      it wrap on its own broke mid-phrase. */
   .app-bar-title {
@@ -1200,17 +1018,11 @@ html[lang="en"] .title-desc { margin-left: .28em; }
     font-size: 11px;
     font-weight: 400;
     line-height: 1.2;
-    color: var(--md-on-surface-var);
+    color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .app-bar-logo { width: 26px; height: 26px; }
-  .app-bar-actions { gap: 0; }
-  /* Icon-only actions: zero out the label but keep it for screen readers */
-  .md-btn { font-size: 0; gap: 0; padding: 0; width: 44px; height: 44px; justify-content: center; }
-  .md-btn svg { width: 22px; height: 22px; }
-  .visit-chip { display: none; }
 
   .app-body { flex-direction: column; }
   #map { flex: none; height: 45vh; min-height: 260px; width: 100%; }
@@ -1219,7 +1031,7 @@ html[lang="en"] .title-desc { margin-left: .28em; }
     flex: 1 1 auto;
     min-height: 0;
     border-left: none;
-    border-top: 1px solid var(--md-outline);
+    border-top: 1px solid var(--line);
   }
 
   /* Touch targets — 44px minimum */
@@ -1254,13 +1066,10 @@ html[lang="en"] .title-desc { margin-left: .28em; }
     align-items: flex-start;
   }
   .section.settings .algo-row.magnetic .radio-btn { padding: 5px 8px; }
-  .lang-btn { height: 30px; padding: 0 10px 0 8px; }
-  .lang-btn.theme-btn { width: 30px; margin-left: 6px; }
   .switch { width: 46px; height: 26px; border-radius: 13px; }
   .switch-thumb { width: 22px; height: 22px; }
   .switch.on .switch-thumb { transform: translateX(20px); }
   .btn-action { padding: 11px 4px; font-size: 14px; }
-  .btn-primary, .btn-secondary { height: 44px; }
   .btn-result-action { padding: 10px 16px; font-size: 15px; }
   .link-btn { padding: 8px 0; font-size: 16px; }
   .btn-delete { padding: 9px 12px; font-size: 16px; }
